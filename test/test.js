@@ -92,6 +92,8 @@ describe('combobox-nav', function () {
               option.textContent = 'Baymax'
               list.append(option)
               root.append(input, list)
+              const commits = []
+              list.addEventListener('combobox-commit', event => commits.push(event.target))
               combobox = new Combobox(input, list, {firstOptionSelectionMode})
               combobox.start()
 
@@ -113,6 +115,8 @@ describe('combobox-nav', function () {
               assert.isFalse(option.hasAttribute('aria-selected'))
               assert.isFalse(option.hasAttribute('data-combobox-option-default'))
               assert.equal(combobox.isComposing, eventType === 'compositionstart')
+              assert.isTrue(input.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', cancelable: true})))
+              assert.deepEqual(commits, [])
             })
           }
         }

@@ -28,34 +28,32 @@
     const list = document.querySelector('ul')
     const comboboxController = new Combobox(input, list)
 
-    function toggleList(show) {
-      const hidden = show === true ? false : input.value.length === 0
-      if (hidden) {
-        comboboxController.stop()
-      } else {
+    function toggleList(show = input.value.length > 0) {
+      list.hidden = !show
+      if (show) {
         comboboxController.start()
+      } else {
+        comboboxController.stop()
       }
-      list.hidden = hidden
     }
     input.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !event.isComposing && !list.hidden) {
+        event.preventDefault()
+        toggleList(false)
+        return
+      }
       if (!['ArrowDown', 'ArrowUp'].includes(event.key) || !list.hidden) return
       toggleList(true)
       comboboxController.navigate(event.key === 'ArrowDown' ? 1 : -1)
     })
     input.addEventListener('input', () => toggleList())
     input.addEventListener('focus', () => toggleList())
-    input.addEventListener('blur', () => {
-      list.hidden = true
-      comboboxController.clearSelection()
-      comboboxController.stop()
-    })
+    input.addEventListener('blur', () => toggleList(false))
 
     const events = document.querySelector('.events')
     document.addEventListener('combobox-commit', function(event) {
       events.append(`${event.target.textContent} committed, combobox-commit event fired\n`)
-      list.hidden = true
-      comboboxController.clearSelection()
-      comboboxController.stop()
+      toggleList(false)
     })
   </script>
 </body>

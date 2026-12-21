@@ -53,6 +53,12 @@ combobox.clearSelection()
 combobox.destroy()
 ```
 
+### Dismissing the list with Escape
+
+<kbd>Escape</kbd> clears the current selection. Your application controls list visibility.
+To dismiss an open list without changing the input value, hide it and call `combobox.stop()`
+as shown in the [demo](examples/index.html). Call `combobox.start()` when the list reopens.
+
 ## Events
 
 A bubbling `combobox-commit` event is fired on the list element when an option is selected via keyboard or mouse. Mouse selection is observed on `mousedown` so the event still fires if the input blurs before `click` (for example when a `blur` handler hides the list).

@@ -257,9 +257,5 @@ function visible(el: HTMLElement): boolean {
 
 function trackComposition(event: Event, combobox: Combobox): void {
   combobox.isComposing = event.type === 'compositionstart'
-
-  const list = document.getElementById(combobox.input.getAttribute('aria-controls') || '')
-  if (!list) return
-
   combobox.clearSelection()
 }

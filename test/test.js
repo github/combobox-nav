@@ -65,6 +65,65 @@ describe('combobox-nav', function () {
     })
   })
 
+  describe('composition selection in DOM roots', function () {
+    let host
+    let combobox
+
+    afterEach(function () {
+      if (combobox) combobox.destroy()
+      if (host) host.remove()
+    })
+
+    for (const rootMode of ['light', 'open', 'closed']) {
+      for (const inputTag of ['input', 'textarea']) {
+        for (const firstOptionSelectionMode of ['active', 'selected']) {
+          for (const eventType of ['compositionstart', 'compositionend']) {
+            it(`clears ${firstOptionSelectionMode} ${inputTag} selection on ${eventType} in ${rootMode} DOM`, function () {
+              host = document.createElement('div')
+              document.body.append(host)
+              const root = rootMode === 'light' ? host : host.attachShadow({mode: rootMode})
+              const input = document.createElement(inputTag)
+              const list = document.createElement('ul')
+              list.id = 'composition-list'
+              list.setAttribute('role', 'listbox')
+              const option = document.createElement('li')
+              option.id = 'composition-option'
+              option.setAttribute('role', 'option')
+              option.textContent = 'Baymax'
+              list.append(option)
+              root.append(input, list)
+              const commits = []
+              list.addEventListener('combobox-commit', event => commits.push(event.target))
+              combobox = new Combobox(input, list, {firstOptionSelectionMode})
+              combobox.start()
+
+              if (eventType === 'compositionend') {
+                input.dispatchEvent(new CompositionEvent('compositionstart'))
+                combobox.resetSelection()
+              }
+
+              if (firstOptionSelectionMode === 'selected') {
+                assert.equal(input.getAttribute('aria-activedescendant'), option.id)
+                assert.equal(option.getAttribute('aria-selected'), 'true')
+              } else {
+                assert.equal(option.getAttribute('data-combobox-option-default'), 'true')
+              }
+
+              input.dispatchEvent(new CompositionEvent(eventType))
+
+              assert.isFalse(input.hasAttribute('aria-activedescendant'))
+              assert.isFalse(option.hasAttribute('aria-selected'))
+              assert.isFalse(option.hasAttribute('data-combobox-option-default'))
+              assert.equal(combobox.isComposing, eventType === 'compositionstart')
+              assert.isTrue(input.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', cancelable: true})))
+              assert.deepEqual(commits, [])
+            })
+          }
+        }
+      }
+    }
+  })
+
   describe('with default setup', function () {
     let input
     let list

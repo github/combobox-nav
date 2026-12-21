@@ -96,6 +96,32 @@ describe('combobox-nav', function () {
       document.body.innerHTML = ''
     })
 
+    it('resumes keyboard navigation when composition ends while stopped', function () {
+      input.dispatchEvent(new CompositionEvent('compositionstart'))
+      press(input, 'ArrowDown')
+      assert(!input.hasAttribute('aria-activedescendant'))
+
+      combobox.stop()
+      input.dispatchEvent(new CompositionEvent('compositionend'))
+      combobox.start()
+
+      press(input, 'ArrowDown')
+      assert.equal(input.getAttribute('aria-activedescendant'), 'baymax')
+    })
+
+    it('ignores a composing keydown when started mid-composition', function () {
+      combobox.stop()
+      input.dispatchEvent(new CompositionEvent('compositionstart'))
+      combobox.start()
+
+      input.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowDown', isComposing: true}))
+      assert(!input.hasAttribute('aria-activedescendant'))
+
+      input.dispatchEvent(new CompositionEvent('compositionend'))
+      press(input, 'ArrowDown')
+      assert.equal(input.getAttribute('aria-activedescendant'), 'baymax')
+    })
+
     it('updates attributes on keyboard events', function () {
       const expectedTargets = []
 

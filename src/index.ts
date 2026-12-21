@@ -86,6 +86,8 @@ export default class Combobox {
   }
 
   stop(): void {
+    // The composition may end while the listeners are detached.
+    this.isComposing = false
     this.clearSelection()
     this.input.setAttribute('aria-expanded', 'false')
     this.input.removeEventListener('compositionstart', this.compositionEventHandler)
@@ -160,7 +162,7 @@ export default class Combobox {
 function keyboardBindings(event: KeyboardEvent, combobox: Combobox) {
   if (event.shiftKey || event.metaKey || event.altKey) return
   if (!combobox.ctrlBindings && event.ctrlKey) return
-  if (combobox.isComposing) return
+  if (combobox.isComposing || event.isComposing) return
 
   switch (event.key) {
     case 'Enter':

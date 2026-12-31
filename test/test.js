@@ -96,6 +96,21 @@ describe('combobox-nav', function () {
       document.body.innerHTML = ''
     })
 
+    for (const key of ['Enter', 'Tab']) {
+      it(`does not commit an option hidden after selection on ${key}`, function () {
+        const commits = []
+        list.addEventListener('combobox-commit', event => commits.push(event.target))
+        press(input, 'ArrowDown')
+        options[0].hidden = true
+
+        const event = new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true})
+        input.dispatchEvent(event)
+
+        assert.deepEqual(commits, [])
+        assert.isFalse(event.defaultPrevented)
+      })
+    }
+
     it('updates attributes on keyboard events', function () {
       const expectedTargets = []
 

@@ -233,7 +233,7 @@ function commitWithElement(event: MouseEvent) {
 
 function commit(input: HTMLTextAreaElement | HTMLInputElement, list: HTMLElement): boolean {
   const target = list.querySelector<HTMLElement>('[aria-selected="true"], [data-combobox-option-default="true"]')
-  if (!target) return false
+  if (!target || !visible(target)) return false
   if (target.getAttribute('aria-disabled') === 'true') return true
   target.click()
   return true

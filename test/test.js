@@ -532,6 +532,39 @@ describe('combobox-nav', function () {
       assert.equal(list.children[2].getAttribute('id'), null)
     })
 
+    it('avoids generating an option ID already used in the same shadow root', function () {
+      const host = document.body.appendChild(document.createElement('div'))
+      const root = host.attachShadow({mode: 'open'})
+      const existing = document.createElement('div')
+      existing.id = 'list-id-selected'
+      root.append(existing, input, list)
+
+      const combobox = new Combobox(input, list)
+      combobox.start()
+      press(input, 'ArrowDown')
+
+      assert.equal(list.children[0].getAttribute('aria-selected'), 'true')
+      assert.equal(list.children[0].getAttribute('id'), null)
+      assert.equal(input.getAttribute('aria-activedescendant'), null)
+      combobox.destroy()
+    })
+
+    it('generates an option ID even when it is used outside the shadow root', function () {
+      const host = document.body.appendChild(document.createElement('div'))
+      host.id = 'list-id-selected'
+      const root = host.attachShadow({mode: 'closed'})
+      root.append(input, list)
+
+      const combobox = new Combobox(input, list)
+      combobox.start()
+      press(input, 'ArrowDown')
+
+      assert.equal(list.children[0].id, 'list-id-selected')
+      assert.equal(input.getAttribute('aria-activedescendant'), 'list-id-selected')
+      combobox.destroy()
+      assert.equal(list.children[0].getAttribute('id'), null)
+    })
+
     it('moves generated IDs backwards with the selected option', function () {
       list.children[1].removeAttribute('id')
       const combobox = new Combobox(input, list)

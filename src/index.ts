@@ -127,8 +127,10 @@ export default class Combobox {
     if (!target) return
 
     this.clearSelection()
-    if (!target.id && !document.getElementById(`${this.list.id}-selected`)) {
-      target.id = `${this.list.id}-selected`
+    const root = target.getRootNode() as Document | ShadowRoot
+    const selectedId = `${this.list.id}-selected`
+    if (!target.id && typeof root.getElementById === 'function' && !root.getElementById(selectedId)) {
+      target.id = selectedId
       this.didAutoAssignLastSelectedId = true
     }
     if (target.id) {
